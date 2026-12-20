@@ -217,6 +217,45 @@ article {
   gap: 18px;
   flex-wrap: wrap;
 }
+.player-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  overflow-wrap: anywhere;
+}
+.player-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #a7b0b8;
+  padding-left: 4px;
+}
+.player-status::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.player-status.online {
+  color: #63e6a1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-status.online::before {
+    animation: presence-pulse 1.8s ease-out infinite;
+  }
+}
+@keyframes presence-pulse {
+  from {
+    box-shadow: 0 0 0 0 #63e6a180;
+  }
+  to {
+    box-shadow: 0 0 0 7px #63e6a100;
+  }
+}
 .person img {
   width: 88px;
   border-radius: 8px;
