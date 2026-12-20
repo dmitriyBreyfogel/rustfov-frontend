@@ -29,6 +29,21 @@ import { Analytics } from "./Analytics";
 
 const hours = (minutes?: number | null) =>
   minutes == null ? "—" : number(Math.round(minutes / 6) / 10) + " ч";
+function PlayerStatus({ online }: { online: boolean }) {
+  return (
+    <span
+      className={online ? "player-status online" : "player-status"}
+      title={
+        online
+          ? "Steam показывает запущенный Rust"
+          : "Steam не показывает Rust или профиль закрыт"
+      }
+    >
+      {online ? "Онлайн" : "Оффлайн"}
+    </span>
+  );
+}
+
 function App() {
   const [account, setAccount] = useState<Account>({ id: null, csrf: null });
   const [profile, setProfile] = useState<Steam>();
@@ -203,13 +218,14 @@ function App() {
                 )}
                 <div>
                   <small>
-                    {identity.rust
-                      ? "● Rust запущен"
-                      : identity.visible
-                        ? "Steam · " + date(profile.observedAt)
-                        : "Закрытый профиль"}
+                    {identity.visible
+                      ? "Steam · " + date(profile.observedAt)
+                      : "Закрытый профиль"}
                   </small>
-                  <h2>{identity.name}</h2>
+                  <div className="player-name">
+                    <h2>{identity.name}</h2>
+                    <PlayerStatus online={identity.visible && identity.rust} />
+                  </div>
                   <a
                     href={"https://steamcommunity.com/profiles/" + identity.id}
                   >
@@ -279,17 +295,13 @@ function App() {
             ) : (
               watches.map((w) => (
                 <div key={w.playerId} className="line">
-                  <button onClick={() => search(w.playerId)}>
-                    {w.playerName || w.playerId}
-                  </button>
-                  <span>
-                    {w.online == null
-                      ? "Неизвестно"
-                      : w.online
-                        ? "Rust запущен"
-                        : "Rust не отображается"}{" "}
-                    {w.checkedAt && date(w.checkedAt)}
-                  </span>
+                  <div className="player-name">
+                    <button onClick={() => search(w.playerId)}>
+                      {w.playerName || w.playerId}
+                    </button>
+                    <PlayerStatus online={w.online === true} />
+                  </div>
+                  <span>{w.checkedAt && date(w.checkedAt)}</span>
                   <button
                     aria-label="Не отслеживать"
                     onClick={() => changeWatch(w.playerId, true)}

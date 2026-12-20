@@ -20,6 +20,39 @@ const profile = {
   observedAt: "2026-01-01T10:00:00Z",
 };
 
+for (const [visible, rust, status] of [
+  [true, true, "Онлайн"],
+  [true, false, "Оффлайн"],
+  [false, true, "Оффлайн"],
+] as const) {
+  test(`Статус ${status} при visible=${visible}, rust=${rust}`, async ({
+    page,
+  }) => {
+    await page.route("**/auth/me", (r) =>
+      r.fulfill({ json: { id: null, csrf: null } }),
+    );
+    await page.route("**/steam/" + id, (r) =>
+      r.fulfill({
+        json: { ...profile, identity: { ...profile.identity, visible, rust } },
+      }),
+    );
+    await page.goto("/?id=" + id);
+    const indicator = page.locator(".player-name .player-status");
+    await expect(indicator).toHaveText(status);
+    await expect(indicator).toHaveCSS(
+      "color",
+      visible && rust ? "rgb(99, 230, 161)" : "rgb(167, 176, 184)",
+    );
+    const animation = () =>
+      indicator.evaluate(
+        (el) => getComputedStyle(el, "::before").animationName,
+      );
+    expect(await animation()).toBe(visible && rust ? "presence-pulse" : "none");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await animation()).toBe("none");
+  });
+}
+
 test("Публичный профиль и ограничения Steam на телефоне", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.route("**/auth/me", (r) =>
@@ -76,7 +109,7 @@ test("Подписка сохраняет SteamID64 без округления 
   await page.getByRole("button", { name: "Отслеживать", exact: true }).click();
   await expect(page.getByText("Не отслеживать")).toBeVisible();
   await page.getByText("Мониторинг", { exact: true }).first().click();
-  await expect(page.getByText("Неизвестно")).toBeVisible();
+  await expect(page.getByText("Оффлайн")).toBeVisible();
   await page.getByRole("button", { name: "Уведомления" }).click();
   await expect(page.getByText(/Steam показывает Rust/)).toBeVisible();
 });
